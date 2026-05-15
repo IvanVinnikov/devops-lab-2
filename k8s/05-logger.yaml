@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logger-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: logger
+  template:
+    metadata:
+      labels:
+        app: logger
+    spec:
+      # Підключаємо той самий hostPath volume!
+      volumes:
+      - name: host-logs
+        hostPath:
+          path: /tmp/k8s-lab-logs
+          type: DirectoryOrCreate
+      containers:
+      - name: logger
+        image: my-api-local:v2 # Використовуємо твій робочий локальний образ
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sh", "-c", "touch /read-logs/app.log && tail -n+1 -f /read-logs/app.log"]
+        volumeMounts:
+        - name: host-logs
+          mountPath: /read-logs
